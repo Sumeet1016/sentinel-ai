@@ -1,4 +1,41 @@
 package com.SentinelAI.sentinelai.common.exception;
 
+import com.SentinelAI.sentinelai.common.response.ApiResponse;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+@RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(EmailAlreadyExistsException.class)
+    public ResponseEntity<ApiResponse<Void>> handleDuplicateEmail(
+            EmailAlreadyExistsException ex
+    ){
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(ApiResponse.successError(
+                        ex.getMessage()
+                ));
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiResponse<Void>> handleValidation(
+            MethodArgumentNotValidException ex
+    ){
+        String message=ex.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .findFirst()
+                .map(error->error.getDefaultMessage())
+                .orElse("Invalid request");
+
+        return ResponseEntity
+                .badRequest()
+                .body(ApiResponse.failure(message));
+    }
+
 }
