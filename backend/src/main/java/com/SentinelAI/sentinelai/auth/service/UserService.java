@@ -5,14 +5,10 @@ import com.SentinelAI.sentinelai.auth.dto.UserResponse;
 import com.SentinelAI.sentinelai.auth.entity.Role;
 import com.SentinelAI.sentinelai.auth.entity.User;
 import com.SentinelAI.sentinelai.auth.repository.UserRepository;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.RequiredArgsConstructor;
-import lombok.Setter;
+
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
-import java.util.Locale;
 
 @Service
 public class UserService {
@@ -56,6 +52,26 @@ public class UserService {
                 savedUser.getEmail(),
                 savedUser.getRole(),
                 savedUser.getCreatedAt()
+        );
+    }
+
+    public UserResponse getProfile(String email){
+
+        User user=userRepository.findByEmail(
+            email.trim().toLowerCase()
+        )
+                .orElseThrow(()->
+                        new IllegalArgumentException(
+                                "User not found"
+                        )
+                );
+
+        return new UserResponse(
+                user.getId(),
+                user.getName(),
+                user.getEmail(),
+                user.getRole(),
+                user.getCreatedAt()
         );
     }
 

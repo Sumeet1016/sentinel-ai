@@ -8,7 +8,7 @@ public record ApiResponse<T>(
         T data,
         Instant time
 ) {
-    public static <T> ApiResponse<T> sucess(
+    public static <T> ApiResponse<T> success(
             String message,
             T data
     ){
