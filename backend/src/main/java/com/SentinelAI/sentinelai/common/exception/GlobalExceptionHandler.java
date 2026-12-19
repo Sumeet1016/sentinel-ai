@@ -50,4 +50,16 @@ public ResponseEntity<ApiResponse<Void>> handleBadCredentials(
             ));
 }
 
+@ExceptionHandler(IllegalArgumentException.class)
+public ResponseEntity<ApiResponse<Void>> handleIllegalArgument(
+        IllegalArgumentException ex
+) {
+    HttpStatus status = ex.getMessage().contains("already exists")
+            ? HttpStatus.CONFLICT
+            : HttpStatus.NOT_FOUND;
+
+    return ResponseEntity
+            .status(status)
+            .body(ApiResponse.failure(ex.getMessage()));
+}
 }
