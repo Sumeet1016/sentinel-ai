@@ -1,0 +1,7 @@
+
+2026-12-20 10:30:00 INFO Application started
+2026-12-20 10:31:00 WARN Connection pool is nearly full
+2026-12-20 10:32:00 ERROR Database connection failed
+java.sql.SQLException: Connection refused
+    at com.example.Database.connect(Database.java:45)
+2026-12-20 10:33:00 DEBUG Retry attempt started
