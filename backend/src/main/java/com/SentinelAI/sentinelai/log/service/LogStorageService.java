@@ -1,3 +1,4 @@
+
 package com.SentinelAI.sentinelai.log.service;
 
 import org.springframework.stereotype.Service;
@@ -15,9 +16,14 @@ import java.util.List;
 public class LogStorageService {
 
     private final LogRepository logRepository;
+    private final LogFingerprintService fingerprintService;
 
-    public LogStorageService(LogRepository logRepository) {
+    public LogStorageService(
+            LogRepository logRepository,
+            LogFingerprintService fingerprintService
+    ) {
         this.logRepository = logRepository;
+        this.fingerprintService = fingerprintService;
     }
 
     @Transactional
@@ -30,7 +36,9 @@ public class LogStorageService {
         List<LogEntry> entries = parseResult.logs()
                 .stream()
                 .map(parsedLog -> mapToEntity(
-                        parsedLog, project, service
+                        parsedLog,
+                        project,
+                        service
                 ))
                 .toList();
 
@@ -38,7 +46,9 @@ public class LogStorageService {
             return 0;
         }
 
-        return logRepository.saveAll(entries).size();
+        logRepository.saveAll(entries);
+
+        return entries.size();
     }
 
     private LogEntry mapToEntity(
@@ -47,15 +57,20 @@ public class LogStorageService {
             com.SentinelAI.sentinelai.service.entity.Service service
     ) {
 
-        LogEntry entry = new LogEntry();
+        LogEntry logEntry = new LogEntry();
 
-        entry.setProject(project);
-        entry.setService(service);
-        entry.setLevel(parsedLog.level());
-        entry.setMessage(parsedLog.message());
-        entry.setException(parsedLog.exception());
-        entry.setTimestamp(parsedLog.timestamp());
+        logEntry.setProject(project);
+        logEntry.setService(service);
+        logEntry.setLevel(parsedLog.level());
+        logEntry.setMessage(parsedLog.message());
+        logEntry.setException(parsedLog.exception());
+        logEntry.setTimestamp(parsedLog.timestamp());
 
-        return entry;
+        String fingerprint =
+                fingerprintService.generateFingerprint(parsedLog);
+
+        logEntry.setFingerprint(fingerprint);
+
+        return logEntry;
     }
 }
