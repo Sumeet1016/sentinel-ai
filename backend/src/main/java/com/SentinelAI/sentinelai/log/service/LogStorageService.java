@@ -9,6 +9,7 @@ import com.SentinelAI.sentinelai.log.parser.LogParseResult;
 import com.SentinelAI.sentinelai.log.parser.ParsedLog;
 import com.SentinelAI.sentinelai.log.repository.LogRepository;
 import com.SentinelAI.sentinelai.project.entity.Project;
+import com.SentinelAI.sentinelai.incident.service.IncidentDetectionService;
 
 import java.util.List;
 
@@ -17,13 +18,16 @@ public class LogStorageService {
 
     private final LogRepository logRepository;
     private final LogFingerprintService fingerprintService;
+    private final IncidentDetectionService incidentDetectionService;
 
     public LogStorageService(
             LogRepository logRepository,
-            LogFingerprintService fingerprintService
+            LogFingerprintService fingerprintService,
+            IncidentDetectionService incidentDetectionService
     ) {
         this.logRepository = logRepository;
         this.fingerprintService = fingerprintService;
+        this.incidentDetectionService = incidentDetectionService;
     }
 
     @Transactional
@@ -46,9 +50,14 @@ public class LogStorageService {
             return 0;
         }
 
-        logRepository.saveAll(entries);
+        List<LogEntry> savedLogs = logRepository.saveAll(entries);
 
-        return entries.size();
+        for(LogEntry logEntry : savedLogs) {
+            incidentDetectionService.detectIncident(logEntry);
+        }
+
+
+        return savedLogs.size();
     }
 
     private LogEntry mapToEntity(
